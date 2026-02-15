@@ -1,0 +1,85 @@
+/* Страница оплаты */
+.stripe-form {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+}
+
+.StripeElement {
+    box-sizing: border-box;
+    height: 45px;
+    padding: 12px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background-color: white;
+    box-shadow: 0 1px 3px 0 #e6ebf1;
+    transition: box-shadow 150ms ease;
+}
+
+.StripeElement--focus {
+    border-color: #667eea;
+    box-shadow: 0 1px 3px 0 #cfd7df;
+}
+
+.StripeElement--invalid {
+    border-color: #fa755a;
+}
+
+.StripeElement--webkit-autofill {
+    background-color: #fefde5 !important;
+}
+
+#card-errors {
+    color: #fa755a;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.features-list {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.features-list li {
+    color: #2d3748;
+    font-size: 0.95rem;
+}
+
+.payment-success {
+    text-align: center;
+    padding: 40px;
+    animation: fadeIn 0.5s ease;
+}
+
+.payment-success i {
+    font-size: 5rem;
+    color: #48bb78;
+    margin-bottom: 20px;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .stripe-form {
+        padding: 20px;
+    }
+
+    .display-4 {
+        font-size: 2.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .stripe-form {
+        padding: 15px;
+    }
+
+    .display-4 {
+        font-size: 2rem;
+    }
+
+    .btn-premium {
+        padding: 10px !important;
+    }
+}

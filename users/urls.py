@@ -1,21 +1,14 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
-from .views import (
-    UserRegistrationView,
-    UserLoginView,
-    UserProfileView,
-    UserLogoutView
-)
-from .views_simple import TestAPIView
+
+from . import views
 
 urlpatterns = [
-    path('test/', TestAPIView.as_view(), name='api-test'),
-
-    path('register/', UserRegistrationView.as_view(), name='user-register'),
-    path('login/', UserLoginView.as_view(), name='user-login'),
-    path('logout/', UserLogoutView.as_view(), name='user-logout'),
-
-    path('token/refresh/', TokenRefreshView.as_view(), name='token-refresh'),
-
-    path('profile/', UserProfileView.as_view(), name='user-profile'),
+    path("register/", views.UserRegistrationView.as_view(), name="user-register"),
+    path("login/", views.UserLoginView.as_view(), name="user-login"),
+    path("logout/", views.UserLogoutView.as_view(), name="user-logout"),
+    # Обновление токена
+    path("token/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
+    # Профиль пользователя
+    path("profile/", views.UserProfileView.as_view(), name="user-profile"),
 ]

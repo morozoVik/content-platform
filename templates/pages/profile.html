@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load users_extras %}
+
+{% block title %}Личный кабинет - Content Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Левая колонка - Информация о пользователе -->
+    <div class="col-lg-4 mb-4">
+        <div class="card bg-dark bg-opacity-25 border-0">
+            <div class="card-body text-center">
+                <div class="avatar-large mb-3">
+                    {% get_user_initials user %}
+                </div>
+
+                <h4 class="fw-bold mb-1 text-white">{% get_user_display_name user %}</h4>
+                <p class="text-white-50 mb-3">
+                    <i class="bi bi-envelope me-1"></i>
+                    {{ user.email|default:"Email не указан" }}
+                </p>
+
+                <!-- Статус подписки -->
+                <div class="premium-badges mb-3">
+                    {% if user.is_premium %}
+                        <span class="badge-premium-active">
+                            <i class="bi bi-stars me-2"></i>
+                            PREMIUM АКТИВЕН
+                        </span>
+                        <div class="premium-success-message mt-2">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            Вам доступен весь контент
+                        </div>
+                    {% else %}
+                        <span class="badge bg-secondary px-4 py-2">
+                            <i class="bi bi-person me-1"></i>
+                            Базовый аккаунт
+                        </span>
+                        <div class="mt-3">
+                            <a href="/payments/checkout/" class="btn btn-premium">
+                                <i class="bi bi-stars me-2"></i>Стать Premium
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <hr class="bg-white opacity-25">
+
+                <div class="row mt-4">
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <h5 class="fw-bold mb-0 text-white">{{ user_posts_count }}</h5>
+                            <small class="text-white-50">Публикаций</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <h5 class="fw-bold mb-0 text-white">{{ payments_count }}</h5>
+                            <small class="text-white-50">Платежей</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Правая колонка - Табы -->
+    <div class="col-lg-8">
+        <ul class="nav nav-tabs mb-4" id="profileTabs">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#posts">
+                    <i class="bi bi-pencil me-2"></i>Мои публикации
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#payments">
+                    <i class="bi bi-credit-card me-2"></i>История платежей
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#settings">
+                    <i class="bi bi-gear me-2"></i>Настройки
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Мои публикации -->
+            <div class="tab-pane fade show active" id="posts">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0 text-white">
+                        <i class="bi bi-pencil-square me-2"></i>
+                        Ваши публикации
+                    </h5>
+                    <a href="/post/create/" class="btn btn-premium">
+                        <i class="bi bi-plus-circle me-1"></i>Создать пост
+                    </a>
+                </div>
+
+                {% for post in user_posts %}
+                    <div class="card bg-dark bg-opacity-25 border-0 mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="badge {% if post.is_free %}bg-success{% else %}bg-warning text-dark{% endif %} mb-2">
+                                        {% if post.is_free %}Бесплатно{% else %}{{ post.price }} ₽{% endif %}
+                                    </span>
+                                    <h5 class="fw-bold mb-1 text-white">{{ post.title }}</h5>
+                                    <small class="text-white-50">
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        {{ post.created_at|date:"d.m.Y H:i" }}
+                                    </small>
+                                </div>
+                                <div>
+                                    <a href="/post/{{ post.id }}/" class="btn btn-sm btn-outline-light me-1">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="/post/{{ post.id }}/edit/" class="btn btn-sm btn-outline-light">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="card bg-dark bg-opacity-25 border-0 text-center py-5">
+                        <div class="card-body">
+                            <i class="bi bi-pencil-square display-1 text-white-50 mb-3"></i>
+                            <h5 class="text-white">У вас пока нет публикаций</h5>
+                            <a href="/post/create/" class="btn btn-premium mt-3">
+                                Создать первый пост
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- История платежей -->
+            <div class="tab-pane fade" id="payments">
+                <h5 class="fw-bold mb-3 text-white">
+                    <i class="bi bi-credit-card me-2"></i>
+                    История платежей
+                </h5>
+
+                {% for payment in payments %}
+                    <div class="card bg-dark bg-opacity-25 border-0 mb-2">
+                        <div class="card-body py-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge {% if payment.status == 'succeeded' %}bg-success{% elif payment.status == 'pending' %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ payment.get_status_display }}
+                                    </span>
+                                    <span class="ms-2 fw-bold text-white">{{ payment.amount }} ₽</span>
+                                </div>
+                                <small class="text-white-50">
+                                    {{ payment.created_at|date:"d.m.Y H:i" }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="card bg-dark bg-opacity-25 border-0 text-center py-4">
+                        <div class="card-body">
+                            <i class="bi bi-credit-card display-4 text-white-50 mb-2"></i>
+                            <p class="text-white-50 mb-0">Нет платежей</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Настройки профиля -->
+            <div class="tab-pane fade" id="settings">
+                <div class="card bg-dark bg-opacity-25 border-0">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-4 text-white">
+                            <i class="bi bi-person-gear me-2"></i>
+                            Настройки профиля
+                        </h5>
+
+                        <form method="post" action="/profile/">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_profile">
+
+                            <div class="mb-3">
+                                <label class="form-label text-white fw-bold">Email</label>
+                                <input type="email" name="email" class="form-control bg-dark text-white border-0"
+                                       value="{{ user.email|default:'' }}" placeholder="Введите email">
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label text-white fw-bold">Имя</label>
+                                    <input type="text" name="first_name" class="form-control bg-dark text-white border-0"
+                                           value="{{ user.first_name|default:'' }}" placeholder="Введите имя">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-white fw-bold">Фамилия</label>
+                                    <input type="text" name="last_name" class="form-control bg-dark text-white border-0"
+                                           value="{{ user.last_name|default:'' }}" placeholder="Введите фамилию">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-premium">
+                                <i class="bi bi-check-circle me-2"></i>Сохранить
+                            </button>
+                        </form>
+
+                        <hr class="bg-white opacity-25">
+
+                        <h6 class="fw-bold mb-3 text-white">Смена пароля</h6>
+
+                        <form method="post" action="/profile/">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="change_password">
+
+                            <div class="mb-3">
+                                <label class="form-label text-white-50">Текущий пароль</label>
+                                <input type="password" name="current_password" class="form-control bg-dark text-white border-0" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-white-50">Новый пароль</label>
+                                <input type="password" name="new_password" class="form-control bg-dark text-white border-0" required>
+                                <small class="text-white-50">Минимум 8 символов</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-white-50">Подтверждение</label>
+                                <input type="password" name="confirm_password" class="form-control bg-dark text-white border-0" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-outline-light">
+                                <i class="bi bi-key me-2"></i>Изменить пароль
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('payment') === 'success') {
+        alert('Премиум-подписка активирована!');
+        window.history.replaceState({}, '', '/profile/');
+    }
+});
+</script>
+{% endblock %}

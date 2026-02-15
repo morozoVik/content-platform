@@ -1,0 +1,11 @@
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --primary-color: #667eea;
+    --secondary-color: #764ba2;
+    --success-color: #48bb78;
+    --warning-color: #f6ad55;
+    --danger-color: #f56565;
+    --dark-bg: rgba(0, 0, 0, 0.7);
+    --card-bg: rgba(255, 255, 255, 0.95);
+    --transition-speed: 0.3s;
+}

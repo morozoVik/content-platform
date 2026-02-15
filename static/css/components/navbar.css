@@ -1,0 +1,221 @@
+/* Навигационная панель - ПОЛНОСТЬЮ ИСПРАВЛЕННАЯ */
+.navbar {
+    background: rgba(0, 0, 0, 0.95) !important;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+    padding: 0.8rem 0;
+    z-index: 9999;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Отступ для контента, чтобы не скрывался под меню */
+body {
+    padding-top: 76px !important;
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #fff, #e0e0e0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+}
+
+.navbar-brand i {
+    color: #667eea;
+    -webkit-text-fill-color: initial;
+    margin-right: 8px;
+    font-size: 1.8rem;
+}
+
+.navbar-toggler {
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.8%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+}
+
+/* Десктопная версия */
+@media (min-width: 992px) {
+    .navbar-nav {
+        align-items: center;
+        gap: 5px;
+    }
+
+    .nav-link {
+        color: rgba(255, 255, 255, 0.9) !important;
+        font-weight: 500;
+        padding: 0.6rem 1rem !important;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+    }
+
+    .nav-link:hover {
+        background: rgba(255, 255, 255, 0.15);
+        color: white !important;
+        transform: translateY(-2px);
+    }
+
+    .nav-link.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white !important;
+    }
+
+    .nav-link i {
+        margin-right: 6px;
+        font-size: 1.2rem;
+    }
+
+    .btn-premium {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 0.6rem 1.5rem !important;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+        margin-left: 10px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .btn-premium:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+}
+
+/* Мобильная версия - ГЛАВНОЕ ИСПРАВЛЕНИЕ */
+@media (max-width: 991px) {
+    .navbar-collapse {
+        position: fixed;
+        top: 70px;
+        left: 15px;
+        right: 15px;
+        background: rgba(0, 0, 0, 0.98);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        max-height: calc(100vh - 100px);
+        overflow-y: auto;
+        z-index: 9998;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .navbar-nav {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .nav-item {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .nav-link {
+        color: white !important;
+        padding: 14px 18px !important;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        width: 100%;
+        display: flex;
+        align-items: center;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+    }
+
+    .nav-link i {
+        width: 28px;
+        margin-right: 12px;
+        color: #667eea;
+        font-size: 1.3rem;
+        text-align: center;
+    }
+
+    .nav-link:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateX(5px);
+    }
+
+    .nav-link.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: transparent;
+    }
+
+    .nav-link.active i {
+        color: white;
+    }
+
+    .btn-premium {
+        width: 100%;
+        text-align: center;
+        margin: 5px 0;
+        padding: 14px 18px !important;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+    }
+
+    .btn-premium i {
+        margin-right: 10px;
+        color: white;
+        width: auto;
+    }
+
+    .badge {
+        margin-left: 8px;
+        font-size: 0.8rem;
+        padding: 4px 8px;
+    }
+}
+
+/* Очень маленькие экраны */
+@media (max-width: 576px) {
+    body {
+        padding-top: 66px !important;
+    }
+
+    .navbar {
+        padding: 0.5rem 0;
+    }
+
+    .navbar-brand {
+        font-size: 1.2rem;
+    }
+
+    .navbar-brand i {
+        font-size: 1.4rem;
+    }
+
+    .navbar-collapse {
+        top: 60px;
+        left: 10px;
+        right: 10px;
+        padding: 15px;
+    }
+}
