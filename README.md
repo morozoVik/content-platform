@@ -1,15 +1,6 @@
 # 📱 Content Platform - Платформа для публикации платного контента
 
-[![Django](https://img.shields.io/badge/Django-6.0.2-green.svg)](https://www.djangoproject.com/)
-[![DRF](https://img.shields.io/badge/DRF-3.16.1-red.svg)](https://www.django-rest-framework.org/)
-[![Stripe](https://img.shields.io/badge/Stripe-Integrated-blue.svg)](https://stripe.com/)
-[![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED.svg)](https://www.docker.com/)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-<div align="center">
-  <img src="screenshots/homepage.png" alt="Content Platform Screenshot" width="800">
-  <p><em>Современная платформа для создателей контента</em></p>
-</div>
 
 ## 📋 Оглавление
 - [О проекте](#-о-проекте)
@@ -49,32 +40,6 @@
 - ✅ Управление своими публикациями
 - ✅ Статистика просмотров
 
-## 🛠 Технологический стек
-
-### Backend
-| Технология | Версия | Назначение |
-|------------|--------|------------|
-| Django | 6.0.2 | Основной фреймворк |
-| Django REST Framework | 3.16.1 | API |
-| Django SimpleJWT | 5.5.1 | JWT аутентификация |
-| PostgreSQL | 16 | База данных |
-| Stripe | 8.0+ | Платежная система |
-
-### Frontend
-| Технология | Назначение |
-|------------|------------|
-| Bootstrap 5 | UI компоненты |
-| JavaScript (ES6+) | Интерактивность |
-| Stripe.js | Платежная форма |
-| jQuery | AJAX запросы |
-
-### Инфраструктура
-| Технология | Назначение |
-|------------|------------|
-| Docker | Контейнеризация |
-| Docker Compose | Оркестрация |
-| Git | Контроль версий |
-| Pytest | Тестирование |
 
 ## 🚀 Установка и запуск
 
@@ -111,4 +76,77 @@ docker-compose exec web python manage.py createsuperuser
 
 ```
 http://localhost:8000
+http://localhost:8000/admin
+http://localhost:8000/api/
 ```
+
+## 🔌 API Endpoints
+
+### Аутентификация
+
+- POST /api/auth/register/ - регистрация по телефону
+- POST /api/auth/login/ - вход (получение JWT)
+- POST /api/auth/token/refresh/ - обновление токена
+- GET /api/auth/profile/ - профиль пользователя
+
+### Контент
+
+- GET /api/content/posts/ - список постов
+- POST /api/content/posts/ - создание поста
+- GET /api/content/posts/{id}/ - детали поста
+- PUT /api/content/posts/{id}/ - обновление
+- DELETE /api/content/posts/{id}/ - удаление
+- GET /api/content/posts/my_posts/ - мои посты
+- GET /api/content/posts/free_posts/ - бесплатные
+- GET /api/content/posts/paid_posts/ - платные
+
+### Платежи
+
+- POST /api/payments/payments/create_payment_intent/ - создание платежа
+- GET /api/payments/payments/ - история платежей
+- GET /api/payments/subscription-info/ - информация о подписке
+- POST /api/payments/webhook/ - вебхук Stripe
+
+## 🧪 Тестирование
+```
+# Запуск тестов
+pytest
+
+# С покрытием
+pytest --cov=users --cov=content --cov=payments --cov=pages --cov=config
+```
+
+## 🌟 Возможности
+
+### Для пользователей
+
+- ✅ Регистрация по номеру телефона
+- ✅ Просмотр бесплатного контента
+- ✅ Оплата подписки через Stripe
+- ✅ Доступ к платному контенту
+- ✅ Личный кабинет с историей платежей
+- ✅ Смена пароля
+
+### Для авторов
+
+- ✅ Создание постов
+- ✅ Выбор типа доступа (бесплатно/платно)
+- ✅ Установка цены
+- ✅ Редактирование своих постов
+- ✅ Просмотр статистики
+
+### Админ-панель
+- ✅ Управление пользователями
+- ✅ Модерация контента
+- ✅ Просмотр платежей
+- ✅ Назначение премиум-статуса
+
+## 👨‍💻 Автор
+
+### 📝 Morozov Ilia
+
+#### 📄 Лицензия
+- MIT
+
+## 🎓 Дипломный проект
+Разработано в рамках курса Python-разработки
