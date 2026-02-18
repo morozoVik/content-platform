@@ -36,6 +36,9 @@ class PaymentViewSet(viewsets.ReadOnlyModelViewSet):
 
             # Создаем PaymentIntent
             result = StripeService.create_payment_intent(user=request.user, amount=amount)
+            user = request.user
+            user.is_premium = True
+            user.save()
 
             if result:
                 return Response(
