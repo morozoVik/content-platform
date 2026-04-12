@@ -53,7 +53,7 @@
 1. Клонируйте репозиторий
 
 ```
-git clone https://github.com/yourusername/content-platform.git
+git clone https://github.com/morozoVik/content-platform.git
 cd content-platform
 ```
 2. Настройте переменные окружения
