@@ -1,0 +1,67 @@
+/* Импорт переменных и утилит */
+@import 'utils/variables.css';
+@import 'utils/animations.css';
+@import 'utils/responsive.css';
+
+/* Импорт компонентов */
+@import 'components/navbar.css';
+@import 'components/buttons.css';
+@import 'components/cards.css';
+@import 'components/forms.css';
+@import 'components/comments.css';
+
+/* Импорт стилей страниц */
+@import 'pages/home.css';
+@import 'pages/profile.css';
+@import 'pages/checkout.css';
+
+/* Базовые стили */
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--primary-gradient);
+    min-height: 100vh;
+    padding-top: 76px;
+    position: relative;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="white" opacity="0.03"/></svg>') repeat;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Убираем лишние отступы у контейнера на мобильных */
+.container {
+    width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+/* Стили для скролла на мобильных */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}

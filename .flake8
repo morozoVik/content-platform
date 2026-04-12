@@ -1,0 +1,21 @@
+[flake8]
+max-line-length = 120
+extend-ignore =
+    E203,
+    W503,
+    W504,
+exclude =
+    .git,
+    __pycache__,
+    */migrations/*,
+    */__pycache__/*,
+    .venv,
+    venv,
+    env,
+    *.pyc,
+    staticfiles,
+    .env,
+    logs,
+    htmlcov,
+    .pytest_cache
+max-complexity = 10

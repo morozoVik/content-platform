@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Редактирование{% else %}Создание{% endif %} поста - Content Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h3 class="fw-bold mb-0">
+                    {% if is_edit %}
+                        <i class="bi bi-pencil-square me-2"></i>Редактирование поста
+                    {% else %}
+                        <i class="bi bi-plus-circle me-2"></i>Создание нового поста
+                    {% endif %}
+                </h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Заголовок</label>
+                        <input type="text" name="title" class="form-control"
+                               value="{{ post.title|default:'' }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Содержание</label>
+                        <textarea name="content" class="form-control" rows="10" required>{{ post.content|default:'' }}</textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_free"
+                                       id="isFreeSwitch" {% if post.is_free or not post %}checked{% endif %}>
+                                <label class="form-check-label fw-bold" for="isFreeSwitch">
+                                    Бесплатный доступ
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6" id="priceField">
+                            <label class="form-label fw-bold">Цена (₽)</label>
+                            <input type="number" name="price" class="form-control"
+                                   value="{{ post.price|default:'0' }}" step="0.01" min="0">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="javascript:history.back()" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Назад
+                        </a>
+                        <button type="submit" class="btn btn-premium">
+                            <i class="bi bi-check-circle me-2"></i>
+                            {% if is_edit %}Сохранить{% else %}Опубликовать{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const isFreeSwitch = document.getElementById('isFreeSwitch');
+        const priceField = document.getElementById('priceField');
+        const priceInput = priceField.querySelector('input');
+
+        function togglePriceField() {
+            if (isFreeSwitch.checked) {
+                priceField.style.opacity = '0.5';
+                priceInput.disabled = true;
+                priceInput.value = '0';
+            } else {
+                priceField.style.opacity = '1';
+                priceInput.disabled = false;
+                // Устанавливаем значение по умолчанию, если поле пустое
+                if (!priceInput.value || priceInput.value === '0') {
+                    priceInput.value = '299.00';
+                }
+            }
+        }
+
+        isFreeSwitch.addEventListener('change', togglePriceField);
+        togglePriceField();
+    });
+</script>
+{% endblock %}

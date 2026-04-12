@@ -1,0 +1,36 @@
+{% load users_extras %}
+<div class="comment-item d-flex" id="comment-{{ comment.id }}">
+    <div class="flex-shrink-0">
+        <div class="avatar-circle avatar-small">
+            {% get_comment_initials comment %}
+        </div>
+    </div>
+    <div class="flex-grow-1 ms-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="comment-author">{% get_comment_author_name comment %}</span>
+                {% if comment.author == post.author %}
+                    <span class="badge bg-primary comment-badge">Автор</span>
+                {% endif %}
+                {% if comment.author.is_premium %}
+                    <span class="badge bg-gradient-premium comment-badge">Premium</span>
+                {% endif %}
+            </div>
+            <div class="d-flex align-items-center">
+                <small class="comment-meta me-3">
+                    <i class="bi bi-clock me-1"></i>
+                    {{ comment.created_at|date:"d.m.Y H:i" }}
+                </small>
+                {% if user.is_authenticated %}
+                    {% include 'components/comment_actions.html' with comment=comment %}
+                {% endif %}
+            </div>
+        </div>
+        <p class="comment-content mt-2" id="comment-content-{{ comment.id }}">
+            {{ comment.content }}
+        </p>
+        {% if user == comment.author %}
+            {% include 'components/comment_edit_form.html' with comment=comment %}
+        {% endif %}
+    </div>
+</div>

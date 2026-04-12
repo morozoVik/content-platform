@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход - Content Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-box-arrow-in-right display-1 text-primary"></i>
+                    <h2 class="fw-bold mt-3">Вход в систему</h2>
+                    <p class="text-muted">Войдите, чтобы создавать контент и читать платные материалы</p>
+                </div>
+
+                <form method="post" id="login-form">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Номер телефона</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-phone"></i></span>
+                            <input type="text" name="phone_number" class="form-control"
+                                   placeholder="+79123456789" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Пароль</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" name="password" class="form-control"
+                                   placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-premium w-100 py-3">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Войти
+                    </button>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p class="mb-0">Нет аккаунта?</p>
+                    <a href="/auth/register/" class="btn btn-outline-primary mt-2">
+                        <i class="bi bi-person-plus me-2"></i>Зарегистрироваться
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>Тестовые аккаунты:</h6>
+                <div class="small">
+                    <p class="mb-1"><strong>Администратор:</strong> admin / admin</p>
+                    <p class="mb-1"><strong>Обычный пользователь:</strong> +79111111111 / test12345</p>
+                    <p class="mb-0"><strong>Premium пользователь:</strong> +79222222222 / test12345</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('login-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    const formData = {
+        phone_number: this.querySelector('[name="phone_number"]').value,
+        password: this.querySelector('[name="password"]').value
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Вход...';
+
+    try {
+        const response = await fetch('/auth/login/', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify(formData)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            localStorage.setItem('access_token', data.access_token);
+            localStorage.setItem('refresh_token', data.refresh_token);
+            window.location.href = data.redirect;
+        } else {
+            alert('Ошибка: ' + (data.error || 'Неверный номер или пароль'));
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    } catch (error) {
+        alert('Ошибка при входе в систему');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+});
+</script>
+{% endblock %}

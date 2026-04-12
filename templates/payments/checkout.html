@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Оформление подписки - Content Platform{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/pages/checkout.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="stripe-form">
+                    <h3 class="fw-bold mb-4">
+                        <i class="bi bi-stars text-primary me-2"></i>
+                        Оформление Premium
+                    </h3>
+
+                    <div class="mb-4">
+                        <h5 class="text-muted mb-2">К оплате:</h5>
+                        <h2 class="display-4 fw-bold text-primary">
+                            {{ price }} ₽
+                        </h2>
+                        <p class="text-muted mb-0">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Разовый платёж
+                        </p>
+                    </div>
+
+                    <div class="features-list mb-4">
+                        <h6 class="fw-bold mb-3">Что вы получаете:</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Доступ ко всем платным публикациям
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Поддержка авторов
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Эксклюзивный контент
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Без рекламы
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="stripe-form">
+                    <h4 class="fw-bold mb-4">
+                        <i class="bi bi-credit-card me-2"></i>
+                        Данные карты
+                    </h4>
+
+                    <form id="payment-form">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Номер карты</label>
+                            <div id="card-number" class="StripeElement"></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Срок действия</label>
+                                <div id="card-expiry" class="StripeElement"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">CVC</label>
+                                <div id="card-cvc" class="StripeElement"></div>
+                            </div>
+                        </div>
+
+                        <div id="card-errors" role="alert"></div>
+
+                        <button type="submit" id="submit-button"
+                                class="btn btn-premium w-100 py-3 mt-3">
+                            <i class="bi bi-lock me-2"></i>
+                            Оплатить {{ price }} ₽
+                        </button>
+                    </form>
+
+                    <div class="mt-4 text-center">
+                        <small class="text-muted">
+                            <i class="bi bi-shield-check me-1"></i>
+                            Безопасное соединение через Stripe
+                        </small>
+                    </div>
+
+                    <div class="mt-3 p-3 bg-light rounded">
+                        <h6 class="fw-bold mb-2">Тестовые данные карты:</h6>
+                        <p class="mb-1 small">
+                            <span class="badge bg-info">4242 4242 4242 4242</span>
+                            <span class="badge bg-secondary">Любая будущая дата</span>
+                            <span class="badge bg-secondary">Любой CVC</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    (function() {
+        // Инициализация Stripe
+        const stripe = Stripe('{{ stripe_publishable_key }}');
+        const elements = stripe.elements();
+
+        // Создаем элементы
+        const cardNumber = elements.create('cardNumber');
+        const cardExpiry = elements.create('cardExpiry');
+        const cardCvc = elements.create('cardCvc');
+
+        // Монтируем элементы
+        cardNumber.mount('#card-number');
+        cardExpiry.mount('#card-expiry');
+        cardCvc.mount('#card-cvc');
+
+        // Обработка ошибок
+        cardNumber.addEventListener('change', function(event) {
+            const displayError = document.getElementById('card-errors');
+            if (event.error) {
+                displayError.textContent = event.error.message;
+            } else {
+                displayError.textContent = '';
+            }
+        });
+
+        // Получаем токен из куки или localStorage
+        function getAccessToken() {
+            // Пробуем получить из localStorage
+            const token = localStorage.getItem('access_token');
+            if (token) return token;
+
+            // Пробуем получить из куки
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === 'access_token') return value;
+            }
+
+            return null;
+        }
+
+        // Обработка отправки формы
+        const form = document.getElementById('payment-form');
+        form.addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const submitButton = document.getElementById('submit-button');
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Обработка...';
+
+            try {
+                // Получаем токен
+                const token = getAccessToken();
+
+                if (!token) {
+                    alert('Ошибка авторизации. Пожалуйста, войдите снова.');
+                    window.location.href = '/auth/login/?next=/payments/checkout/';
+                    return;
+                }
+
+                // Получаем CSRF токен
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+                // Создаем PaymentIntent
+                const response = await fetch('/api/payments/payments/create_payment_intent/', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        amount: {{ price_in_kopecks }}
+                    })
+                });
+
+                if (response.status === 401) {
+                    alert('Сессия истекла. Пожалуйста, войдите снова.');
+                    window.location.href = '/auth/login/?next=/payments/checkout/';
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Подтверждаем платеж
+                    const { error, paymentIntent } = await stripe.confirmCardPayment(
+                        data.client_secret,
+                        {
+                            payment_method: {
+                                card: cardNumber,
+                            }
+                        }
+                    );
+
+                    if (error) {
+                        document.getElementById('card-errors').textContent = error.message;
+                        submitButton.disabled = false;
+                        submitButton.innerHTML = '<i class="bi bi-lock me-2"></i>Оплатить {{ price }} ₽';
+                    } else {
+                        // Успешная оплата
+                        submitButton.innerHTML = '<i class="bi bi-check-circle me-2"></i>Оплачено!';
+
+                        // Показываем сообщение об успехе
+                        const formContainer = document.querySelector('.stripe-form');
+                        formContainer.innerHTML = `
+                            <div class="payment-success">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <h3 class="fw-bold mb-3">Оплата прошла успешно!</h3>
+                                <p class="text-muted mb-4">Премиум-доступ активирован</p>
+                                <div class="spinner-border text-primary mb-3"></div>
+                                <p class="small text-muted">Перенаправление в личный кабинет...</p>
+                            </div>
+                        `;
+
+                        // Редирект через 2 секунды
+                        setTimeout(function() {
+                            window.location.href = '/profile/?payment=success';
+                        }, 2000);
+                    }
+                } else {
+                    alert('Ошибка создания платежа: ' + (data.error || 'Неизвестная ошибка'));
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = '<i class="bi bi-lock me-2"></i>Оплатить {{ price }} ₽';
+                }
+            } catch (error) {
+                console.error('Payment error:', error);
+                document.getElementById('card-errors').textContent = 'Ошибка при обработке платежа';
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="bi bi-lock me-2"></i>Оплатить {{ price }} ₽';
+            }
+        });
+    })();
+</script>
+{% endblock %}

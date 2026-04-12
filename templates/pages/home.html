@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load users_extras %}
+
+{% block title %}Главная - Content Platform{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto text-center text-white">
+        <h1 class="display-4 fw-bold mb-4">
+            Платформа для публикации<br>
+            <span class="bg-gradient-premium">эксклюзивного контента</span>
+        </h1>
+        <p class="lead mb-4">
+            Создавайте и продавайте премиум-контент. Подписывайтесь на авторов.
+            Получайте доступ к эксклюзивным материалам.
+        </p>
+        {% if not user.is_authenticated %}
+            <a href="/auth/register/" class="btn btn-premium btn-lg px-5 py-3">
+                <i class="bi bi-rocket-takeoff me-2"></i>Начать бесплатно
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h3 class="text-white mb-0">
+            <i class="bi bi-newspaper me-2"></i>Последние публикации
+        </h3>
+    </div>
+    <div class="col-md-4">
+        <div class="d-flex justify-content-md-end">
+            <div class="btn-group">
+                <a href="/?filter=all" class="btn btn-outline-light {% if filter == 'all' %}active{% endif %}">
+                    Все
+                </a>
+                <a href="/?filter=free" class="btn btn-outline-light {% if filter == 'free' %}active{% endif %}">
+                    Бесплатные
+                </a>
+                <a href="/?filter=paid" class="btn btn-outline-light {% if filter == 'paid' %}active{% endif %}">
+                    Платные
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for post in posts %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card post-card h-100">
+                {% if not post.is_free %}
+                    <div class="premium-lock">
+                        <i class="bi bi-lock-fill"></i>
+                    </div>
+                {% endif %}
+
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge {% if post.is_free %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                            {% if post.is_free %}
+                                <i class="bi bi-unlock me-1"></i>Бесплатно
+                            {% else %}
+                                <i class="bi bi-lock me-1"></i>Премиум
+                            {% endif %}
+                        </span>
+                        <small class="text-muted">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            {{ post.created_at|date:"d.m.Y" }}
+                        </small>
+                    </div>
+
+                    <h5 class="card-title fw-bold mb-3">
+                        <a href="{% url 'post_detail' post.id %}" class="text-decoration-none text-dark">
+                            {{ post.title }}
+                        </a>
+                    </h5>
+
+                    <p class="card-text text-muted mb-3">
+                        {{ post.content|truncatechars:100 }}
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center mt-auto">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-person-circle text-primary me-2"></i>
+                            <small class="text-muted">
+                                {% get_user_display_name post.author %}
+                                {% if post.author.is_premium %}
+                                    <span class="badge bg-gradient-premium ms-1" style="font-size: 0.6rem;">Premium</span>
+                                {% endif %}
+                            </small>
+                        </div>
+
+                        {% if not post.is_free %}
+                            <span class="fw-bold text-warning">
+                                {{ post.price }} ₽
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-footer bg-transparent border-0 pb-3">
+                    <a href="{% url 'post_detail' post.id %}" class="btn btn-outline-primary w-100">
+                        {% if post.is_free %}
+                            <i class="bi bi-eye me-2"></i>Читать
+                        {% else %}
+                            {% if user.is_authenticated and user.is_premium %}
+                                <i class="bi bi-eye me-2"></i>Читать
+                            {% else %}
+                                <i class="bi bi-lock me-2"></i>Требуется Premium
+                            {% endif %}
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="card text-center py-5">
+                <div class="card-body">
+                    <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+                    <h4>Пока нет публикаций</h4>
+                    <p class="text-muted">Будьте первым, кто создаст пост!</p>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'post_create' %}" class="btn btn-premium">
+                            <i class="bi bi-plus-circle me-2"></i>Создать пост
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
